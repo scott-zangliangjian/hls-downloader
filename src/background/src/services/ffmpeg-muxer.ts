@@ -62,8 +62,11 @@ export async function muxStreams({
     }
     args.push("-c:v", "copy", "-c:a", "copy", "-bsf:a", "aac_adtstoasc");
   } else if (hasVideo) {
-    // Map all streams from the video file (preserves embedded audio)
-    args.push("-map", "0", "-c", "copy");
+    // Map all streams from the video file (preserves embedded audio).
+    // The -bsf:a aac_adtstoasc filter is required to convert ADTS-formatted
+    // AAC (used in HLS/TS segments) to the ASC format needed by MP4 containers.
+    // It is harmless when no audio stream is present.
+    args.push("-map", "0", "-c", "copy", "-bsf:a", "aac_adtstoasc");
     if (includeSubtitles) {
       args.push("-map", "1:s:0", "-c:s", "webvtt");
     }
